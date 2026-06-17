@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#06152f" />
+  <title>🗓️ Grelha - {{ app_name }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=super-deus-2026-06" />
+</head>
+<body class="grelha-page">
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+  <div class="bg-grid"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Voltar à emissão">
+      <span class="logo-mark">N</span>
+      <span class="brand-text">
+        <strong>{{ app_name }}</strong>
+        <small>Grelha 24h</small>
+      </span>
+    </a>
+
+    <div class="top-actions">
+      <div id="datetime" class="datetime">—</div>
+      <a href="/" class="nav-pill">▶ Emissão</a>
+    </div>
+  </header>
+
+  <main class="schedule-shell">
+    <section class="schedule-head">
+      <span class="live-pill"><span class="live-dot"></span> Horário de Lisboa</span>
+      <h1>Grelha de Programação</h1>
+      <p>Informação, entrevistas, opinião e desporto durante todo o dia.</p>
+    </section>
+
+    <section class="programas-lista">
+      {% for p in programas %}
+      <article class="programa-card {% if p.ativo %}ativo{% endif %}">
+        <div class="time-badge">{{ p.inicio_txt }} → {{ p.fim_txt }}</div>
+        <div class="program-content">
+          <span class="label">{{ p.categoria }}</span>
+          <h2>{{ p.nome }}</h2>
+          <p>{{ p.descricao }}</p>
+        </div>
+        {% if p.ativo %}<div class="now-badge">AGORA</div>{% endif %}
+      </article>
+      {% endfor %}
+    </section>
+  </main>
+
+  <script>
+    const dt = document.getElementById('datetime');
+    function tick() {
+      const agora = new Date();
+      const dias = ["Domingo","Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado"];
+      dt.textContent = `${dias[agora.getDay()]}, ${agora.toLocaleDateString("pt-PT", {day:"2-digit", month:"long", year:"numeric"})} — ${agora.toLocaleTimeString("pt-PT", {hour12:false})}`;
+    }
+    setInterval(tick, 1000);
+    tick();
+  </script>
+</body>
+</html>

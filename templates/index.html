@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#05091f" />
+  <title>🎧 {{ app_name }} — Super Deus</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v=player-spectrum-super-deus-2026-06" />
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+</head>
+<body>
+  <div class="bg-orb orb-a"></div>
+  <div class="bg-orb orb-b"></div>
+  <div class="bg-orb orb-c"></div>
+  <div class="bg-grid"></div>
+  <div class="scanlines"></div>
+
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Página inicial">
+      <span class="logo-mark">N</span>
+      <span class="brand-text">
+        <strong>{{ app_name }}</strong>
+        <small>Super Deus Broadcast</small>
+      </span>
+    </a>
+
+    <div class="top-actions">
+      <div id="datetime" class="datetime">—</div>
+      <div id="weather" class="weather">🌤️ Lisboa • — °C</div>
+      <a href="/grelha" class="nav-pill">📅 Grelha</a>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero-card">
+      <div class="hero-topline">
+        <div class="live-pill"><span class="live-dot"></span> ON AIR</div>
+        <div class="version-pill">{{ app_version }}</div>
+      </div>
+
+      <p class="eyebrow">Notícias • Entrevistas • Desporto • Programação automática 24h</p>
+      <h1>Rádio Nexus</h1>
+      <p class="subtitle">Player premium preparado para Vercel, troca automática por horário de Lisboa, spectrum visual garantido e painel de emissão com mais informação em tempo real.</p>
+
+      <div class="dashboard-grid">
+        <div class="program-card main-program">
+          <div>
+            <span class="label">Programa atual</span>
+            <h2 id="progNome">A carregar emissão…</h2>
+            <p id="progDesc">A preparar o stream certo para a hora de Lisboa.</p>
+            <div class="program-meta-row">
+              <span id="progCategory">Categoria: —</span>
+              <span id="progSchedule">Horário: —</span>
+              <span id="progStreamType">Stream: —</span>
+            </div>
+            <p id="proximoTxt" class="next-text">—</p>
+          </div>
+          <div class="signal-box" aria-hidden="true">
+            <span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <div class="info-stack">
+          <div class="mini-card">
+            <span>⏱️ Tempo restante</span>
+            <strong id="remainingTime">—</strong>
+          </div>
+          <div class="mini-card">
+            <span>🛰️ Estado</span>
+            <strong id="connectionState">Offline</strong>
+          </div>
+          <div class="mini-card">
+            <span>📡 Próximo bloco</span>
+            <strong id="nextBlock">—</strong>
+          </div>
+          <div class="mini-card">
+            <span>🕹️ Modo</span>
+            <strong id="modeState">Automático</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="visualizer-wrap">
+        <div class="visualizer-head">
+          <div>
+            <span class="label">Spectrum Analyzer</span>
+            <strong id="spectrumMode">Modo Visual Super Deus</strong>
+          </div>
+          <div class="vu-meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <canvas id="equalizer" aria-label="Equalizador visual"></canvas>
+        <div class="spectrum-floor"></div>
+        <div class="visualizer-glow"></div>
+      </div>
+
+      <div class="controls hero-controls">
+        <button id="playBtn" class="main-btn" type="button">▶ Ligar Rádio</button>
+        <button id="autoBtn" class="ghost-btn active" type="button"><span class="led"></span>Modo Automático</button>
+        <button id="reloadBtn" class="ghost-btn" type="button">🔁 Recarregar Stream</button>
+      </div>
+
+      <p id="playerStatus" class="player-status">Pronto para iniciar. Alguns browsers só deixam tocar depois de clicar em “Ligar Rádio”.</p>
+    </section>
+
+    <section class="front-info-grid" aria-label="Informação da emissão">
+      <article class="glass-card">
+        <span class="card-icon">⚡</span>
+        <h3>Player reforçado</h3>
+        <p>Controlo próprio, volume, mute, reconexão automática e suporte para MP3, AAC e HLS/M3U8.</p>
+      </article>
+      <article class="glass-card">
+        <span class="card-icon">🎚️</span>
+        <h3>Spectrum garantido</h3>
+        <p>Quando o stream permite análise, usa o áudio real. Se o stream bloquear CORS, entra em modo visual animado para nunca ficar parado.</p>
+      </article>
+      <article class="glass-card">
+        <span class="card-icon">🕘</span>
+        <h3>Horário Lisboa</h3>
+        <p>A programação é calculada no backend com timezone Europe/Lisbon, sem precisar criar variável TZ no Vercel.</p>
+      </article>
+    </section>
+
+    <aside id="logPanel" class="log-panel">
+      <div class="log-title">
+        <span>📡 Log Nexus</span>
+        <button id="toggleLogs" class="toggle-logs" type="button">✖</button>
+      </div>
+      <div id="logContent" class="log-content"></div>
+    </aside>
+
+    <button id="showLogsBtn" class="show-logs" type="button">📋 Logs</button>
+  </main>
+
+  <footer class="player-dock">
+    <audio id="player" preload="none" crossorigin="anonymous"></audio>
+
+    <div class="dock-now">
+      <div class="album-orb" aria-hidden="true">
+        <span></span>
+      </div>
+      <div class="dock-info">
+        <strong id="dockTitle">{{ app_name }}</strong>
+        <small id="dockSub">Emissão em direto</small>
+      </div>
+    </div>
+
+    <div class="super-player-controls">
+      <button id="dockPlayBtn" class="round-btn primary" type="button" aria-label="Ligar ou pausar rádio">▶</button>
+      <button id="stopBtn" class="round-btn" type="button" aria-label="Parar rádio">■</button>
+      <button id="muteBtn" class="round-btn" type="button" aria-label="Silenciar">🔊</button>
+      <div class="volume-wrap">
+        <span>VOL</span>
+        <input id="volumeSlider" type="range" min="0" max="100" value="85" />
+      </div>
+    </div>
+
+    <div class="dock-side">
+      <div class="live-wave" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+      <div>
+        <strong id="dockStatus">Standby</strong>
+        <small id="dockClock">—</small>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}?v=player-spectrum-super-deus-2026-06"></script>
+</body>
+</html>
